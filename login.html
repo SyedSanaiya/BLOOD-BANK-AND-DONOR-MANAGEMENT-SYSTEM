@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign In — LifeFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark"></div><div class="brand-name">LifeFlow</div></a>
+  <nav><a href="/welcome.html">Home</a><a href="/register.html">Register</a></nav>
+</header>
+
+<main class="auth-shell">
+  <section class="auth-card">
+    <div class="auth-logo"><div class="brand-mark"></div><div class="brand-name">LifeFlow</div></div>
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-sub">Sign in to your donor account.</p>
+
+    <div id="alert" class="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" name="email" required placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn" type="submit" id="submitBtn">Sign In</button>
+    </form>
+
+    <p class="switch">Don't have an account? <a href="/register.html">Create one</a></p>
+    <p class="switch" style="margin-top:6px;font-size:12px">Admin? Use <b>admin@lifeflow.in</b> / <b>admin123</b></p>
+  </section>
+</main>
+
+<script>
+const form = document.getElementById('loginForm');
+const alertEl = document.getElementById('alert');
+const btn = document.getElementById('submitBtn');
+
+function showAlert(msg, type='error'){
+  alertEl.className = `alert show ${type}`;
+  alertEl.textContent = msg;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  alertEl.className = 'alert';
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const data = Object.fromEntries(new FormData(form));
+  try {
+    const res = await fetch('/api/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'include',
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'Login failed');
+    showAlert('Signed in. Redirecting…', 'success');
+    setTimeout(() => {
+      window.location.href = j.user && j.user.role === 'admin' ? '/admin.html' : '/index.html';
+    }, 600);
+  } catch (err) {
+    showAlert(err.message);
+    btn.disabled = false; btn.textContent = 'Sign In';
+  }
+});
+</script>
+</body>
+</html>

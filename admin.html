@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — LifeFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark"></div><div class="brand-name">LifeFlow Admin</div></a>
+  <nav>
+    <a href="/index.html">Site</a>
+    <a href="#" id="signOut">Sign Out</a>
+  </nav>
+</header>
+
+<main class="admin-shell">
+  <div id="who" style="margin-bottom:18px;color:var(--muted);font-size:14px"></div>
+
+  <div class="admin-grid" id="statsGrid"></div>
+
+  <section class="panel" style="margin-bottom:24px">
+    <h2>Registered Users</h2>
+    <div style="overflow:auto"><table id="usersTable">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Blood</th><th>City</th><th>Phone</th><th>Joined</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Recent Blood Requests</h2>
+    <div style="overflow:auto"><table id="reqTable">
+      <thead><tr><th>Patient</th><th>Blood</th><th>Units</th><th>Urgency</th><th>Hospital</th><th>Status</th><th>Submitted</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+</main>
+
+<script>
+async function api(p, opts={}) {
+  const res = await fetch(p, { credentials:'include', ...opts });
+  if (res.status === 401 || res.status === 403) {
+    window.location.href = '/login.html';
+    throw new Error('Unauthorized');
+  }
+  return res.json();
+}
+
+function fmtDate(s){ try { return new Date(s).toLocaleDateString(); } catch { return s||'—'; } }
+
+async function load() {
+  const me = await api('/api/me');
+  if (!me.ok || !me.user || me.user.role !== 'admin') {
+    window.location.href = '/login.html'; return;
+  }
+  document.getElementById('who').textContent = `Signed in as ${me.user.name} (${me.user.email})`;
+
+  const s = await api('/api/admin/stats');
+  const grid = document.getElementById('statsGrid');
+  const cards = [
+    ['Total Users', s.stats.users],
+    ['Donors', s.stats.donors],
+    ['Total Requests', s.stats.requests],
+    ['Open Requests', s.stats.open_reqs],
+  ];
+  grid.innerHTML = cards.map(([l,n]) =>
+    `<div class="stat-card"><div class="label">${l}</div><div class="num">${n}</div></div>`
+  ).join('');
+
+  const u = await api('/api/admin/users');
+  document.querySelector('#usersTable tbody').innerHTML = u.users.map(x => `
+    <tr>
+      <td>${x.name}</td><td>${x.email}</td>
+      <td><span class="role-badge ${x.role}">${x.role}</span></td>
+      <td>${x.blood_type||'—'}</td><td>${x.city||'—'}</td>
+      <td>${x.phone||'—'}</td><td>${fmtDate(x.created_at)}</td>
+      <td>${x.role==='admin' ? '' : `<button class="icon-btn" data-id="${x.id}">Delete</button>`}</td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No users yet.</td></tr>';
+
+  document.querySelectorAll('#usersTable .icon-btn').forEach(b => {
+    b.addEventListener('click', async () => {
+      if (!confirm('Delete this user?')) return;
+      const r = await api(`/api/admin/users/${b.dataset.id}`, { method:'DELETE' });
+      if (r.ok) load(); else alert(r.error || 'Failed');
+    });
+  });
+
+  const r = await api('/api/requests');
+  document.querySelector('#reqTable tbody').innerHTML = r.requests.map(x => `
+    <tr>
+      <td>${x.patient_name}</td><td>${x.blood_type}</td><td>${x.units}</td>
+      <td>${x.urgency}</td><td>${x.hospital}</td>
+      <td><span class="role-badge donor">${x.status}</span></td>
+      <td>${fmtDate(x.created_at)}</td>
+    </tr>`).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No requests yet.</td></tr>';
+}
+
+document.getElementById('signOut').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await fetch('/api/logout', { method:'POST', credentials:'include' });
+  window.location.href = '/welcome.html';
+});
+
+load().catch(console.error);
+</script>
+</body>
+</html>

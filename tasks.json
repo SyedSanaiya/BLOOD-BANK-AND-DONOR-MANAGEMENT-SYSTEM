@@ -1,0 +1,11 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run LifeFlow Backend",
+			"type": "shell",
+			"command": "cd c:\\Users\\Arshiya\\Downloads\\lifeflow-python\\lifeflow_build && if not exist .venv ( python -m venv .venv ) && .venv\\Scripts\\activate && pip install --quiet -r backend\\requirements.txt && python backend\\app.py",
+			"isBackground": true
+		}
+	]
+}

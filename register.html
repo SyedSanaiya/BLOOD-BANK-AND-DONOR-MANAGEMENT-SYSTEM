@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Become a Donor — LifeFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><div class="brand-mark"></div><div class="brand-name">LifeFlow</div></a>
+  <nav><a href="/welcome.html">Home</a><a href="/login.html">Sign In</a></nav>
+</header>
+
+<main class="auth-shell">
+  <section class="auth-card wide">
+    <div class="auth-logo"><div class="brand-mark"></div><div class="brand-name">LifeFlow</div></div>
+    <h1 class="auth-title">Become a donor</h1>
+    <p class="auth-sub">Join 2.5 lakh+ donors saving lives across India.</p>
+
+    <div id="alert" class="alert"></div>
+
+    <form id="regForm" novalidate>
+      <div class="row">
+        <div class="field"><label>First Name</label><input name="first" required placeholder="Arjun"></div>
+        <div class="field"><label>Last Name</label><input name="last" required placeholder="Sharma"></div>
+      </div>
+      <div class="field"><label>Email address</label><input type="email" name="email" required placeholder="you@example.com"></div>
+      <div class="field"><label>Phone</label><input type="tel" name="phone" placeholder="+91 98765 43210"></div>
+      <div class="row">
+        <div class="field">
+          <label>Blood Type</label>
+          <select name="blood" required>
+            <option value="">Select</option>
+            <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+            <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+          </select>
+        </div>
+        <div class="field"><label>Age</label><input type="number" name="age" min="18" max="65" placeholder="25"></div>
+      </div>
+      <div class="field"><label>City</label><input name="city" placeholder="Bengaluru"></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required minlength="6" placeholder="At least 6 characters"></div>
+      <button class="btn" type="submit" id="submitBtn">Create Account</button>
+    </form>
+
+    <p class="switch">Already have an account? <a href="/login.html">Sign in</a></p>
+  </section>
+</main>
+
+<script>
+const form = document.getElementById('regForm');
+const alertEl = document.getElementById('alert');
+const btn = document.getElementById('submitBtn');
+
+function showAlert(msg, type='error'){
+  alertEl.className = `alert show ${type}`;
+  alertEl.textContent = msg;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  alertEl.className = 'alert';
+  btn.disabled = true; btn.textContent = 'Creating…';
+  const data = Object.fromEntries(new FormData(form));
+  try {
+    const res = await fetch('/api/register', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'include',
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error || 'Registration failed');
+    showAlert('Account created. Redirecting…', 'success');
+    setTimeout(() => window.location.href = '/index.html', 700);
+  } catch (err) {
+    showAlert(err.message);
+    btn.disabled = false; btn.textContent = 'Create Account';
+  }
+});
+</script>
+</body>
+</html>

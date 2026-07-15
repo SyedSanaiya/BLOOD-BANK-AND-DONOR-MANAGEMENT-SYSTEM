@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Welcome — LifeFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/auth.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <div class="brand-mark"></div>
+    <div class="brand-name">LifeFlow</div>
+  </a>
+  <nav>
+    <a href="/login.html">Sign In</a>
+    <a href="/register.html">Register</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Every drop tells a <em>story</em>. Yours could save a life.</h1>
+    <p>LifeFlow connects donors, hospitals, and blood banks across India in real time — so the right blood reaches the right person, fast.</p>
+    <div class="hero-ctas">
+      <a class="btn" href="/register.html" style="text-decoration:none;display:inline-block">Become a Donor</a>
+      <a class="btn-ghost btn" href="/index.html" style="text-decoration:none;display:inline-block">Explore the Platform</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="sDonors">—</div><div class="l">Registered Donors</div></div>
+      <div class="stat"><div class="n" id="sRequests">—</div><div class="l">Lives Touched</div></div>
+      <div class="stat"><div class="n">28</div><div class="l">Cities</div></div>
+    </div>
+  </div>
+  <div class="hero-art"><div class="drop"></div></div>
+</section>
+
+<script>
+fetch('/api/admin/stats').then(r=>r.json()).then(()=>{}).catch(()=>{});
+fetch('/api/donors').then(r=>r.json()).then(d=>{
+  if(d.ok) document.getElementById('sDonors').textContent = d.donors.length || '—';
+}).catch(()=>{});
+fetch('/api/requests').then(r=>r.json()).then(d=>{
+  if(d.ok) document.getElementById('sRequests').textContent = d.requests.length || '—';
+}).catch(()=>{});
+</script>
+</body>
+</html>
